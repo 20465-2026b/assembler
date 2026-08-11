@@ -1,6 +1,6 @@
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
+#ifndef ASSEMBLER_H
+#define ASSEMBLER_H
 
-void assemble_file(char *file_name);
-char *extract_base_name(char *file_name);
+int assemble_file(char *file_name);
+
+#endif
