@@ -5,9 +5,9 @@
 #include "macros_list.h"
 #include "string_utils.h"
 #include "files.h"
+#include "parser.h"
 
-/* Maximum allowed chars in line, not including \n */
-#define MAX_LINE_SIZE 80
+#define MAX_LINE_SIZE 80 /* Maximum allowed chars in line, not including \n */
 
 int preprocess(char *src_file_name, char *dest_file_name, MacroNode **macros_list)
 {
@@ -79,7 +79,7 @@ int preprocess(char *src_file_name, char *dest_file_name, MacroNode **macros_lis
 				continue;
 			}
 			
-			if (!validate_macro_name(token_buffer))
+			if (!is_reserved_word(token_buffer))
 			{
 				printf("preprocess -> line %d - invalid macro name: %s\n", line_number, token_buffer);
 				success = 0;
@@ -158,31 +158,6 @@ int validate_line_size(char *buffer, FILE *file)
 	return 1;
 }
 
-int validate_macro_name(char *name)
-{
-	/* List of all Assembly reserved words */
-	char *reserved_words[] = { "mcro", "mcroend",
-		".db", ".dw", ".dh", ".asciz", ".entry", ".extern", 
-		"add", "sub", "and", "or", "nor", "move", "mvhi", "mvlo", 
-		"addi", "subi", "andi", "ori", "nori", "bne", "beq", "blt", "bgt", "lb", "sb", "lw", "sw", "lh", "sh",
-		"jmp", "la", "call", "hlt" ,
-		"$0", "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", 
-			"$17", "$18", "$19", "$20", "$21", "$22", "$23", "$24", "$25", "$26", "$27", "$28", "$29", "$30", "$31" };
-	
-	int num_words; /* Count of reserved words */
-	int i;
-	
-	num_words = sizeof(reserved_words) / sizeof(reserved_words[0]);
-	for (i = 0; i < num_words; i++)
-	{
-		if (strcmp(name, reserved_words[i]) == 0)
-		{
-			return 0;
-		}
-	}
-	return 1;
-}
-
 int extract_macro(FILE *file, char *macro_name_buffer, MacroNode **macros_list, int *line_number)
 {
 	char line_buffer[MAX_LINE_SIZE + 2]; /* Buffer for reading file lines (+2 for newline + null terminator) */
@@ -229,12 +204,12 @@ int extract_macro(FILE *file, char *macro_name_buffer, MacroNode **macros_list, 
 		
 		/* Append line to body of macro */
 		line_len = strlen(line_buffer);
-		if (macro->body_length + line_len + 1 > macro->body_capacity)
+		if (macro->body_length + line_len + 1 > macro->body_capacity) /* +1 for null terminator */
 		{
 			size_t new_capacity = macro->body_capacity * 2;
 			char *new_body;
 			
-			if (new_capacity < macro->body_length + line_len + 1)
+			if (new_capacity < macro->body_length + line_len + 1) /* +1 for null terminator */
 			{
 				new_capacity = macro->body_length + line_len + 1;
 			}

@@ -7,4 +7,6 @@ int is_empty(char *line, int start_index);
 
 char* copy_string(char *src);
 
+int isdigits(char *line);
+
 #endif

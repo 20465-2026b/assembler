@@ -38,6 +38,8 @@ int is_empty(char *line, int start_index)
 {
 	int i;
 	
+	if (line == NULL) return 1;
+	
 	i = start_index;
 	while (line[i] != '\0')
 	{
@@ -64,4 +66,23 @@ char* copy_string(char *src)
 	strcpy(result, src);
 	
 	return result;
+}
+
+int isdigits(char *line)
+{
+	int i = 0;
+	
+	if(line[i] == '-') i++;
+	
+	while (line[i] != '\0')
+	{
+		if (!isdigit(line[i]))
+		{
+			return 0;
+		}
+		
+		i++;
+	}
+	
+	return 1;
 }
