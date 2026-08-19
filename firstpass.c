@@ -22,6 +22,8 @@
 
 int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list, DataRow **data_image, CodeRow **code_image, SymbolRow **symbol_table)
 {
+	SymbolRow *entry_table = NULL;
+	
 	int IC = INIT_IC_VAL; /* Instruction counter */
 	int DC = 0; /* Data counter */
 	
@@ -30,7 +32,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 	char token_buffer[MAX_LINE_SIZE + 1]; /* Extracted token in current line (+1 for null terminator) */
 	int line_number = 0; /* Current line in the file for logging */
 	char comment_token[MAX_LINE_SIZE + 1]; /* Extracted token in current line a comment at the end of the line (+1 for null terminator) */
-	
+	char label_name[MAX_LABEL_SIZE + 1] = {'\0'}; /* Name holder for current label (+1 for null terminator) */
 	
 	int index; /* The location in the line's characters array that the current word ends with a whitespace note */
 	int success = 1; /* Status flag for success or error */
@@ -47,7 +49,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		int label_flag = 0; /* Status flag for label existence */
 		Instruction *found_instr = NULL; /* Holds the current insertion in the sentence */
 		
-		char label_name[MAX_LABEL_SIZE] = {'\0'}; /* Name holder for current label */
+		
 		SubFuncType datrb = SUB_FUNC_TYPE_NONE; /* Type of directive symbol */
 		SubFuncType catrb = SUB_FUNC_TYPE_NONE; /* Type of code symbol */
 		int *data_array = NULL; /* Holds the data in the current sentence */
@@ -58,6 +60,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		/* Line parsing stage */
 		
 		line_number++;
+		memset(label_name, 0, sizeof(label_name));
 		
 		index = get_next_token(line_buffer, 0, token_buffer);
 		token_len = strlen(token_buffer);
@@ -212,14 +215,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				label_flag = 0;
 			}
 			
-			if ((*found_dir).sub_func_type == ENTRY)
-			{
-				free(found_dir);
-				free(data_array);
-				continue;
-			}
-			
-			if ((*found_dir).sub_func_type == EXTERNAL)
+			if (((*found_dir).sub_func_type == EXTERNAL) || ((*found_dir).sub_func_type == ENTRY))
 			{
 				get_next_token(line_buffer, index, comment_token);
 				if ((is_empty(line_buffer, index)) || (comment_token[0] == ';'))
@@ -368,6 +364,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				}
 				
 				strcpy(crow -> label_name, operand_label);
+				(found_instr -> sub_func_type == CONDITIONAL_BRANCH) ? ((crow -> immed) = line_number) : ((crow -> adrs) = line_number);
 			}
 			crow -> func_type = found_instr -> func_type;
 			crow -> sub_func_type = catrb;
@@ -380,16 +377,16 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		{
 			SymbolRow *symbol = NULL; /* Temporary symbol row for insertion */
 			
-			if (find_symbol_by_name(*symbol_table, label_name) != NULL)
+			if (((find_symbol_by_name(*symbol_table, label_name) != NULL) && (datrb != ENTRY)) || ((find_symbol_by_name(entry_table, label_name) != NULL) && (datrb == ENTRY)))
 			{
-				if (find_symbol_by_name(*symbol_table, label_name) -> attributes != EXTERNAL)
+				if ((find_symbol_by_name(*symbol_table, label_name) -> attributes != EXTERNAL) && (datrb != ENTRY))
 				{
 					(datrb == EXTERNAL) ? printf("first_pass -> line %d - External label defined within the file: %s\n", line_number, label_name) : printf("first_pass -> line %d - duplicate label name: %s\n", line_number, label_name);
 					success = 0;
 				}
-				else
+				else if ((datrb == EXTERNAL) || (find_symbol_by_name(entry_table, label_name) != NULL))
 				{
-					printf("first_pass -> line %d - Warning: duplicate declaration on an external label: %s\n", line_number, label_name);
+					printf("first_pass -> line %d - Warning: duplicate declaration on a label: %s\n", line_number, label_name);
 				}
 				
 				free(data_array);
@@ -411,10 +408,15 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				symbol -> extern_flag = 1;
 				symbol -> value = 0;
 			}
+			if (datrb == ENTRY)
+			{
+				symbol -> entry_flag = 1;
+				symbol -> value = line_number;
+			}
 			
 			if (catrb != SUB_FUNC_TYPE_NONE) symbol -> attributes = catrb;
 			
-			append_symbol_row(symbol_table, symbol);
+			(datrb == ENTRY) ? append_symbol_row(&entry_table, symbol) : append_symbol_row(symbol_table, symbol);
 		}
 		
 		if ((datrb == INT_DATA) && success)
@@ -496,6 +498,14 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		}
 		
 		free(data_array);
+	}
+	
+	fclose(am_file);
+	
+	if (!add_entry_flag(entry_table, *symbol_table, label_name, &line_number))
+	{
+		printf("first_pass -> line %d - Entry label undefined within the file: %s\n", line_number, label_name);
+		success = 0;
 	}
 	
 	return success;

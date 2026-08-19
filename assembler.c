@@ -8,12 +8,14 @@
 #include "firstpass.h"
 #include "data_struct.h"
 
+#define MIN_ARGC 2
+
 int main(int argc, char *argv[])
 {
 	int success = 1; /* Status flag for success or error. */
 	int i;
 	
-	if (argc < 2)
+	if (argc < MIN_ARGC)
 	{
 		printf("error: no input files");
 		return 1;
@@ -39,6 +41,7 @@ int assemble_file(char *file_name)
 	DataRow *data_image = NULL; /* Linked list of data row */
 	CodeRow *code_image = NULL; /* Linked list of code row */
 	SymbolRow *symbol_table = NULL; /* Linked line of symbol row */
+	SymbolRow *external_label_usage = NULL; /* Linked line of symbol row for external label usage*/
 	
 	int success = 1; /* Status flag for success or error. */
 	
@@ -66,17 +69,31 @@ int assemble_file(char *file_name)
 	
 	if (success)
 	{
-		fix_symbol_mem_line(symbol_table, code_image -> mem_line);
-		fix_data_mem_line(data_image, code_image -> mem_line);
+		int line_number;
+		char label_name [81];
+		
+		if (code_image != NULL)
+		{
+			fix_symbol_mem_line(symbol_table, code_image -> mem_line);
+			fix_data_mem_line(data_image, code_image -> mem_line);
+		}
+		
+		success = resolve_label(code_image, symbol_table, &external_label_usage, label_name, &line_number);
+		if (success == 0)
+		{
+			printf("??? -> line %d - Undefined label or illegal use of external label: %s\n", line_number, label_name);
+		}
+		if (success == -1) success = 0;
+		
 	}
 	
-	/**/
 	printf("\n");
 	print_code_table(code_image);
 	print_data_table(data_image);
 	print_symbol_table(symbol_table);
+	printf("\nexternal label usage:  ");
+	print_symbol_table(external_label_usage);
 	printf("\n");
-	/**/
 	
 	free(base_name);
 	free(src_file_name);

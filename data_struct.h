@@ -73,6 +73,10 @@ void fix_data_mem_line(DataRow *data_image, int IC);
 
 void fix_symbol_mem_line(SymbolRow *symbol_table, int IC);
 
+int add_entry_flag(SymbolRow *entry_table, SymbolRow *symbol_table, char *label_name, int *line_number);
+
+int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **external_label_usage, char *label_name, int *line_number);
+
 
 int get_int_len(int value);
 

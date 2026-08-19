@@ -1,6 +1,6 @@
 .entry MAIN
 .entry TARGET
-.extern extLabel
+;.extern extLabel
 .extern externalFunc
 
 DATAB: .db 6, -9, 17, 9
@@ -40,3 +40,7 @@ jmp $7
 la DATAW
 call externalFunc
 hlt
+
+.extern extLabel
+.entry TARGET
+;.entry NEWTARGET

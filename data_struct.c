@@ -54,6 +54,59 @@ void free_data_image(DataRow *data_image)
 	free(data_image);
 }
 
+int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **external_label_usage, char *label_name, int *line_number)
+{
+	SymbolRow *symbol = NULL;
+	
+	if (code_image == NULL) return 1;
+	
+	if ((code_image -> label_name) != NULL)
+	{
+		symbol = find_symbol_by_name(symbol_table, code_image -> label_name);
+		if (symbol == NULL)
+		{
+			strcpy(label_name, (code_image -> label_name));
+			((code_image -> sub_func_type) == CONDITIONAL_BRANCH) ? ((*line_number) = (code_image -> immed)) : ((*line_number) = (code_image -> adrs));
+			return 0;
+		}
+		
+		if ((code_image -> sub_func_type) == CONDITIONAL_BRANCH)
+		{
+			if ((symbol -> extern_flag) == 1)
+			{
+				strcpy(label_name, (code_image -> label_name));
+				(*line_number) = (code_image -> immed);
+				return 0;
+			}
+			
+			(code_image -> immed) = (symbol -> value) - (code_image -> mem_line);
+			return resolve_label(code_image -> prev_row, symbol_table, external_label_usage, label_name, line_number);
+		}
+		
+		if ((symbol -> extern_flag) == 1)
+		{
+			SymbolRow *extern_symbol = NULL;
+			extern_symbol = create_symbol_row(symbol -> symbol_name);
+			if (extern_symbol == NULL)
+			{
+				printf("first_pass -> error allocating memory for symbol\n");
+				return -1;
+			}
+			
+			(extern_symbol -> value) = (code_image -> mem_line);
+			(extern_symbol -> attributes) = (symbol -> attributes);
+			(extern_symbol -> entry_flag) = (symbol -> entry_flag);
+			(extern_symbol -> extern_flag) = (symbol -> extern_flag);
+			
+			append_symbol_row(external_label_usage, extern_symbol);
+		}
+		
+		(code_image -> adrs) = (symbol -> value);
+	}
+	
+	return resolve_label(code_image -> prev_row, symbol_table, external_label_usage, label_name, line_number);
+}
+
 DataRow *create_data_row(int mem_line)
 {
 	DataRow *data_row = (DataRow *)malloc(sizeof(DataRow));
@@ -134,6 +187,24 @@ void fix_symbol_mem_line(SymbolRow *symbol_table, int IC)
 		symbol_table -> value = (symbol_table -> value) + IC;
 	
 	fix_symbol_mem_line(symbol_table -> next_row, IC);
+}
+
+int add_entry_flag(SymbolRow *entry_table, SymbolRow *symbol_table, char *label_name, int *line_number)
+{ 
+	if (entry_table == NULL) return 1;
+	
+	if (find_symbol_by_name(symbol_table, entry_table -> symbol_name)  != NULL)
+	{
+		find_symbol_by_name(symbol_table, entry_table -> symbol_name) -> entry_flag = 1;
+	}
+	else
+	{
+		strcpy(label_name, entry_table -> symbol_name);
+		*line_number = entry_table -> value;
+		return 0;
+	}
+	
+	return add_entry_flag(entry_table -> next_row, symbol_table, label_name, line_number);
 }
 
 /* Print functions */

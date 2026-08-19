@@ -12,9 +12,10 @@ MAIN53: .db 43 , 5, 7, 30
  .dh 43 , 5, 7, 30
 .extern WWE ;dsfsdf
 ABB3c: .extern WWE ;sdfsdf
-;.extern MAIN53
+.extern val1
+GEN_MAC1
 code1: add $5, $3, $8
-bne $14, $0, code1
+next: bne $14, $0, code1
 code21: subi $4, 2, $7
 EXIT: hlt
 .entry code1 ;gjhk
