@@ -736,25 +736,8 @@ int validate_instr_sentence(char *token_buffer, char *line_buffer, int line_numb
 				return 0;
 			}
 			
-			if (found_instr -> sub_func_type == LOADING_AND_SAVING)
-			{
-				if (token_buffer[strlen(token_buffer) - 1] == 'b')
-				{
-					pwr = BITS_IN_BYTE - 1;
-					num_size = STR_BYTE_SIZE;
-				}
-				
-				if (token_buffer[strlen(token_buffer) - 1] == 'h')
-				{
-					pwr = (H_WORD * BITS_IN_BYTE) - 1;
-					num_size = STR_H_WORD_SIZE;
-				}
-			}
-			else
-			{
-				pwr = (WORD * BITS_IN_BYTE) - 1;
-				num_size = STR_WORD_SIZE;
-			}
+			pwr = (H_WORD * BITS_IN_BYTE) - 1;
+			num_size = STR_H_WORD_SIZE;
 			
 			if (operand_token[0] == '-')
 			{
