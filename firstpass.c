@@ -7,18 +7,8 @@
 #include "string_utils.h"
 #include "parser.h"
 
-#define INIT_IC_VAL 96 /* Inital instruction memory line value */
 #define MAX_LINE_SIZE 80 /* Maximum allowed chars in line, not including \n */
 #define MAX_LABEL_SIZE 31 /* Maximum allowed chars in label */
-
-#define BIN_BASE 2 /* The binary base */
-#define BITS_IN_BYTE 8 /* Bits per byte */
-#define BYTE 1 /* Byte - Default for saving data */
-#define STR_BYTE_SIZE 3 /* The length of characters on byte number */
-#define H_WORD 2 /* Byte per half word */
-#define STR_H_WORD_SIZE 5 /* The length of characters on half word number */
-#define WORD 4 /* Bytes per word */
-#define STR_WORD_SIZE 10 /* The length of characters on word number */
 
 int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list, DataRow **data_image, CodeRow **code_image, SymbolRow **symbol_table)
 {
@@ -38,7 +28,8 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 	int success = 1; /* Status flag for success or error */
 	
 	am_file = fopen(am_file_name, "r");
-	if (am_file == NULL) {
+	if (am_file == NULL)
+	{
 		printf("first_pass -> could not open file for read: %s\n", am_file_name);
 		return 0;
 	}
@@ -401,7 +392,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				continue;
 			}
 			
-			((datrb == INT_DATA) || (datrb == STR_DATA)) ? (symbol -> value = DC + 1) : (symbol -> value = IC) ;
+			((datrb == INT_DATA) || (datrb == STR_DATA)) ? (symbol -> value = DC) : (symbol -> value = IC) ;
 			symbol -> attributes = datrb;
 			if (datrb == EXTERNAL)
 			{
@@ -423,13 +414,9 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		{
 			int i;
 			
-			DC++;
-			
 			for (i=0; i < (array_len); i++) 
 			{
 				DataRow *drow = NULL; /* Temporary data row for insertion */
-				
-				if (i != 0) DC = DC + data_size;
 				
 				drow = create_data_row(DC);
 				if (drow == NULL)
@@ -444,6 +431,8 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				drow -> sub_func_type = datrb;
 				
 				append_data_row(data_image, drow);
+				
+				DC = DC + data_size;
 			}
 		}
 		
@@ -451,13 +440,9 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		{
 			int i;
 			
-			DC++;
-			
 			for (i=0; i < (array_len); i++) 
 			{
 				DataRow *drow = NULL; /* Temporary data row for insertion */
-				
-				if (i != 0) DC = DC + data_size;
 				
 				drow = create_data_row(DC);
 				if (drow == NULL)
@@ -472,14 +457,14 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				drow -> sub_func_type = datrb;
 				
 				append_data_row(data_image, drow);
+				
+				DC = DC + data_size;
 			}
 			
 			if (success)
 			{
 				DataRow *drow = NULL; /* Temporary data row for insertion */
 				
-				i++;
-				DC++;
 				drow = create_data_row(DC);
 				if (drow == NULL)
 				{
@@ -493,8 +478,9 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				drow -> sub_func_type = datrb;
 				
 				append_data_row(data_image, drow);
+				
+				DC = DC + data_size;
 			}
-			
 		}
 		
 		free(data_array);

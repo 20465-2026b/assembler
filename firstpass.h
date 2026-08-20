@@ -3,6 +3,7 @@
 
 #include "macros_list.h"
 #include "data_struct.h"
+#include "output_writer.h"
 
 int first_pass(char *src_file_name, char *dest_file_name, MacroNode **macros_list, DataRow **data_image, CodeRow **code_image, SymbolRow **symbol_table);
 

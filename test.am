@@ -39,7 +39,7 @@ move $3, $5, $4
 addi $7, 1564, $28
 addi $7, 7777777777, $28
 addi $7, -64, $28
-lb    $4, 456, $12
+lw    $4, 31456, $12
 label:
 label: ;sdajlj
 .extern WWE

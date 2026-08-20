@@ -37,6 +37,9 @@ int assemble_file(char *file_name)
 	char *base_name = NULL; /* File name without .as extension */
 	char *src_file_name = NULL; /* File name with .as extension */
 	char *am_file_name = NULL; /* File name with .am extension */
+	char *ob_file_name = NULL; /* File name with .am extension */
+	char *ext_file_name = NULL; /* File name with .am extension */
+	char *ent_file_name = NULL; /* File name with .am extension */
 	MacroNode *macros_list = NULL; /* Linked list of macros */
 	DataRow *data_image = NULL; /* Linked list of data row */
 	CodeRow *code_image = NULL; /* Linked list of code row */
@@ -74,8 +77,9 @@ int assemble_file(char *file_name)
 		
 		if (code_image != NULL)
 		{
-			fix_symbol_mem_line(symbol_table, code_image -> mem_line);
-			fix_data_mem_line(data_image, code_image -> mem_line);
+			int IC = (code_image -> mem_line) + WORD;
+			fix_symbol_mem_line(symbol_table, IC);
+			fix_data_mem_line(data_image, IC);
 		}
 		
 		success = resolve_label(code_image, symbol_table, &external_label_usage, label_name, &line_number);
@@ -95,13 +99,23 @@ int assemble_file(char *file_name)
 	print_symbol_table(external_label_usage);
 	printf("\n");
 	
+	if (success)
+	{
+		ob_file_name = create_file_name(base_name, "ob");
+		ext_file_name = create_file_name(base_name, "ext");
+		ent_file_name = create_file_name(base_name, "ent");
+		if(!output_writer(&data_image, &code_image, &symbol_table, &external_label_usage, ob_file_name, ent_file_name, ext_file_name)) success = 0;
+	}
+	
 	free(base_name);
 	free(src_file_name);
 	free(am_file_name);
+	free(ob_file_name);
 	free_macros_list(macros_list);
 	free_data_image(data_image);
 	free_code_image(code_image);
 	free_symbol_table(symbol_table);
+	free_symbol_table(external_label_usage);
 	printf("assemble_file -> finish %s. success: %d\n", file_name, success);
 	return success;
 }
