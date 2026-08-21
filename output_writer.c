@@ -114,7 +114,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	dest_file = fopen(ob_file, "w");
 	if (dest_file == NULL)
 	{
-		printf("preprocess -> could not open file for write: %s\n", dest_file);
+		printf("preprocess -> could not open file for write: %s\n", ob_file);
 		fclose(dest_file);
 		free_bin_image(bin_image);
 		return 0;
@@ -210,7 +210,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	dest_file = fopen(ext_file, "w");
 	if (dest_file == NULL)
 	{
-		printf("preprocess -> could not open file for write: %s\n", dest_file);
+		printf("preprocess -> could not open file for write: %s\n", ext_file);
 		fclose(dest_file);
 		free_bin_image(bin_image);
 		return 0;
@@ -239,7 +239,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	dest_file = fopen(ent_file, "w");
 	if (dest_file == NULL)
 	{
-		printf("preprocess -> could not open file for write: %s\n", dest_file);
+		printf("preprocess -> could not open file for write: %s\n", ent_file);
 		fclose(dest_file);
 		free_bin_image(bin_image);
 		return 0;
@@ -252,7 +252,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 			sprintf(line_append, "%s %0*d\n", current_symbol -> symbol_name, WORD, current_symbol -> value);
 			if (!file_append(dest_file, line_append))
 			{
-				printf("output_writer -> label %s is too long or invalid char\n", IC);
+				printf("output_writer -> label %s is too long or invalid char\n", current_symbol -> symbol_name);
 				free_bin_image(bin_image);
 				fclose(dest_file);
 				return 0;

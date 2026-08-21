@@ -1,5 +1,5 @@
 assembler: assembler.o files.o preprocessor.o macros_list.o string_utils.o firstpass.o parser.o data_struct.o output_writer.o
-	gcc -ansi -Wall -pedantic-errors -g assembler.o files.o preprocessor.o macros_list.o string_utils.o firstpass.o parser.o data_struct.o output_writer.o -o assembler.out
+	gcc -ansi -Wall -pedantic-errors -g assembler.o files.o preprocessor.o macros_list.o string_utils.o firstpass.o parser.o data_struct.o output_writer.o -o assembler.out -lm
 assembler.o: assembler.c assembler.h files.o preprocessor.o macros_list.o firstpass.o parser.o data_struct.o output_writer.o
 	gcc -ansi -Wall -pedantic-errors -g -c assembler.c -o assembler.o
 files.o: files.c files.h
