@@ -26,7 +26,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	
 	memset(line_append, '\0', strlen(line_append));
 	current_drow = *data_image;
-	DCF = (current_drow -> mem_line);
+	if (current_drow != NULL) DCF = (current_drow -> mem_line);
 	
 	while (current_drow != NULL)
 	{
@@ -54,13 +54,13 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 		bin_row -> size_type = current_drow -> size_type;
 		sprint_binary(bin_row -> binary_code, code);
 		append_bin_row(&bin_image, bin_row);
-		printf("%d %s %d\n", bin_image -> mem_line, bin_image -> binary_code, bin_image -> size_type);
 		
 		current_drow = current_drow -> prev_row;
 	}
 	
 	current_crow = *code_image;
-	ICF = (current_crow -> mem_line);
+	if (current_crow != NULL) ICF = (current_crow -> mem_line);
+	
 	while (current_crow != NULL)
 	{
 		unsigned int code = 0;
@@ -99,7 +99,6 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 		bin_row -> size_type = WORD;
 		sprint_binary(bin_row -> binary_code, code);
 		append_bin_row(&bin_image, bin_row);
-		printf("%d %s %d\n", bin_image -> mem_line, bin_image -> binary_code, bin_image -> size_type);
 		
 		current_crow = current_crow -> prev_row;
 	}

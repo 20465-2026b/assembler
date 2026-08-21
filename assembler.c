@@ -85,22 +85,15 @@ int assemble_file(char *file_name)
 		success = resolve_label(code_image, symbol_table, &external_label_usage, label_name, &line_number);
 		if (success == 0)
 		{
-			printf("??? -> line %d - Undefined label or illegal use of external label: %s\n", line_number, label_name);
+			printf("resolve_label -> line %d - Undefined label or illegal use of external label: %s\n", line_number, label_name);
 		}
 		if (success == -1) success = 0;
 		
 	}
 	
-	printf("\n");
-	print_code_table(code_image);
-	print_data_table(data_image);
-	print_symbol_table(symbol_table);
-	printf("\nexternal label usage:  ");
-	print_symbol_table(external_label_usage);
-	printf("\n");
-	
 	if (success)
 	{
+		printf("assemble_file -> start work on producing files\n");
 		ob_file_name = create_file_name(base_name, "ob");
 		ext_file_name = create_file_name(base_name, "ext");
 		ent_file_name = create_file_name(base_name, "ent");

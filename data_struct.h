@@ -77,15 +77,4 @@ int add_entry_flag(SymbolRow *entry_table, SymbolRow *symbol_table, char *label_
 
 int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **external_label_usage, char *label_name, int *line_number);
 
-
-int get_int_len(int value);
-
-void print_dynamic_separator(int num_cols, int widths[]);
-
-void print_code_table(CodeRow *head);
-
-void print_data_table(DataRow *head);
-
-void print_symbol_table(SymbolRow *head);
-
 #endif
