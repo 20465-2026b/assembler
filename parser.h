@@ -69,14 +69,42 @@ struct Instruction
 	SubFuncType sub_func_type;
 };
 
+/**
+* Checks if a string matches any assembly instruction, directive, macro, or register name
+* 
+* @param name: String identifier to check
+* @return 0 if reserved, 1 if free to use
+**/
 int is_reserved_word(char *name);
 
+/**
+* Looks up directive metadata for a given token
+* 
+* @param dir_name: Directive token string
+* @return Pointer to newly allocated Directive copy, or NULL if not found
+**/
 Directive *find_directive_by_name(char *dir_name);
 
+/**
+* Looks up instruction metadata for an opcode token
+* 
+* @param instr_name: Instruction name string
+* @return Pointer to newly allocated Instruction copy, or NULL if not found
+**/
 Instruction *find_instruction_by_name(char *instr_name);
 
+/**
+* Allocates and populates static definition table
+* 
+* @return Pointer to allocated directive array
+**/
 Directive *get_directive_table();
 
+/**
+* Allocates and populates static definition table
+* 
+* @return Pointer to allocated instruction array
+**/
 Instruction *get_instruction_table();
 
 #endif

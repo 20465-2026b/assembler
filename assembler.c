@@ -100,6 +100,8 @@ int assemble_file(char *file_name)
 	free(src_file_name);
 	free(am_file_name);
 	free(ob_file_name);
+	free(ext_file_name);
+	free(ent_file_name);
 	free_macros_list(macros_list);
 	free_data_image(data_image);
 	free_code_image(code_image);

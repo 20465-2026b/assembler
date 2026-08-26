@@ -57,7 +57,7 @@ int is_empty(char *line, int start_index)
 
 char* copy_string(char *src)
 {
-	char *result;
+	char *result; /* The new string to return */
 	
 	result = (char*)malloc(strlen(src) +1);
 	
@@ -90,19 +90,26 @@ int isdigits(char *line)
 int validate_no_consecutive_commas(char *line)
 {
 	int consecutive_commas_counter = 0; /* Counter for consecutive commas */
+	int value_between_sentences = 0; /*flag used to counte new characters */
 	
 	while (*line != '\0' && *line != '\n' && *line != ';')
 	{
 		if (*line == ',')
 		{
+			if (!value_between_sentences) return 0;
 			if (consecutive_commas_counter == 1) return 0;
 			consecutive_commas_counter = 1;
+			value_between_sentences = 0;
 		}
 		else if (*line != ' ' && *line != '\t')
 		{
 			consecutive_commas_counter = 0;
+			value_between_sentences = 1;
 		}
 		line++;
 	}
+	
+	if (consecutive_commas_counter) return 0;
+	
 	return 1;
 }

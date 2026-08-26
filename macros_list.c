@@ -19,7 +19,8 @@ void free_macros_list(MacroNode *macros_list)
 	free(macros_list);
 }
 
-MacroNode *find_macro_by_name(MacroNode *macros_list, char *name) {
+MacroNode *find_macro_by_name(MacroNode *macros_list, char *name)
+{
 	if (macros_list == NULL) return NULL;
 	if (strcmp(macros_list->name, name) == 0) return macros_list;
 	return find_macro_by_name(macros_list->next, name);

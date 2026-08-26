@@ -8,21 +8,21 @@
 
 int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol_table, SymbolRow **external_label_usage, char *ob_file, char *ent_file, char *ext_file)
 {
-	CodeRow *current_crow = NULL;
-	DataRow *current_drow = NULL;
-	SymbolRow *current_symbol = NULL;
-	BinRow *bin_image = NULL;
-	BinRow *bin_row = NULL;
+	CodeRow *current_crow = NULL; /* Pointer used to iterate backward through the linked list of code rows */
+	DataRow *current_drow = NULL; /* Pointer used to iterate backward through the linked list of data rows */
+	SymbolRow *current_symbol = NULL; /* Pointer used to traverse the symbol tables for generating .ent and .ext files */
+	BinRow *bin_image = NULL; /* Head pointer of the newly constructed binary output linked list */
+	BinRow *bin_row = NULL; /* Pointer to a single binary output node during creation and traversal */
 	FILE *dest_file = NULL; /* The object file after writung */
-	char line_append[WORD * BITS_IN_BYTE];
+	char line_append[WORD * BITS_IN_BYTE]; /* Character buffer used to format and stage lines before writing them to the destination file */
 	int IC = INIT_IC_VAL; /* Inital instruction memory line value */
-	int ICF = 0;
-	int DCF = 0;
-	int PICF = 0;
-	int PDCF = 0;
-	int printrow;
-	int mem_len = 1;
-	int PICF_len = 0;
+	int ICF = 0; /* Final memory address reached by instructions in memory */
+	int DCF = 0; /* Final memory address reached by data entries in memory */
+	int PICF = 0; /* Total memory size in bytes occupied by instructions */
+	int PDCF = 0; /* Total memory size in bytes occupied by data */
+	int printrow; /* Tracks the byte offset within the current 4-byte word during output line formatting */
+	int mem_len = 1; /* Number of digits needed to format memory address columns based on maximum address size */
+	int PICF_len = 0; /* Number of digits in the instruction memory size count for header formatting */
 	
 	memset(line_append, '\0', strlen(line_append));
 	current_drow = *data_image;
@@ -30,8 +30,8 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	
 	while (current_drow != NULL)
 	{
-		unsigned int code = 0;
-		int shift = ((WORD * BITS_IN_BYTE) - ((current_drow -> size_type) * BITS_IN_BYTE));
+		unsigned int code = 0; /* Stores the raw binary encoded machine code or masked numeric data value before writing it to a binary row */
+		int shift = ((WORD * BITS_IN_BYTE) - ((current_drow -> size_type) * BITS_IN_BYTE)); /* Calculates the number of unused bits to shift for properly masking and sign-extending negative numbers according to the data type size */
 		
 		if ((current_drow -> value) < 0)
 		{
@@ -70,7 +70,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	
 	while (current_crow != NULL)
 	{
-		unsigned int code = 0;
+		unsigned int code = 0; /* Stores the raw binary encoded machine code or masked numeric data value before writing it to a binary row */ 
 		
 		if ((current_crow -> func_type) == R_TYPE)
 		{
@@ -123,7 +123,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	dest_file = fopen(ob_file, "w");
 	if (dest_file == NULL)
 	{
-		printf("preprocess -> could not open file for write: %s\n", dest_file);
+		printf("preprocess -> could not open file for write: %s\n", ob_file);
 		fclose(dest_file);
 		free_bin_image(bin_image);
 		return 0;
@@ -141,8 +141,8 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	while (bin_row != NULL)
 	{
 		char bin_code [WORD * BITS_IN_BYTE] = {'\0'}; /* +1 for null terminator */
-		char *bin_part_ptr;
-		int bin_part;
+		char *bin_part_ptr; /* Pointer pointing to the specific 8-bit binary segment inside the 32-bit binary string buffer to convert it to hexadecimal format */
+		int bin_part; /* Tracks the current byte position within the 4-byte word to extract bytes in Little-Endian order */
 		int i;
 		
 		strcpy(bin_code, (bin_row -> binary_code));
@@ -219,7 +219,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	dest_file = fopen(ext_file, "w");
 	if (dest_file == NULL)
 	{
-		printf("preprocess -> could not open file for write: %s\n", dest_file);
+		printf("preprocess -> could not open file for write: %s\n", ext_file);
 		fclose(dest_file);
 		free_bin_image(bin_image);
 		return 0;
@@ -248,7 +248,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	dest_file = fopen(ent_file, "w");
 	if (dest_file == NULL)
 	{
-		printf("preprocess -> could not open file for write: %s\n", dest_file);
+		printf("preprocess -> could not open file for write: %s\n", ent_file);
 		fclose(dest_file);
 		free_bin_image(bin_image);
 		return 0;
@@ -293,8 +293,8 @@ void sprint_hexadecimal(char *hex_char, char *bin_code)
 
 void sprint_binary(char * bin_char, int num)
 {
-	char binary_num[(WORD * BITS_IN_BYTE) + 1] = {'\0'}; /* +1 for null terminator */
-	unsigned int mask; 
+	char binary_num[(WORD * BITS_IN_BYTE) + 1] = {'\0'}; /* Temporary string buffer holding the 32-character binary representation of the number, +1 for null terminator */
+	unsigned int mask; /* Bitmask for setting bits */
 	int i; 
 	
 	mask = 1 << ((WORD * BITS_IN_BYTE)-1);

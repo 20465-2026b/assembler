@@ -140,7 +140,7 @@ int preprocess(char *src_file_name, char *dest_file_name, MacroNode **macros_lis
 
 int validate_line_size(char *buffer, FILE *file)
 {
-	size_t len;
+	size_t len; /* Stores the character count of the input line buffer */
 	
 	len	= strlen(buffer);
 	
@@ -206,8 +206,8 @@ int extract_macro(FILE *file, char *macro_name_buffer, MacroNode **macros_list, 
 		line_len = strlen(line_buffer);
 		if (macro->body_length + line_len + 1 > macro->body_capacity) /* +1 for null terminator */
 		{
-			size_t new_capacity = macro->body_capacity * 2;
-			char *new_body;
+			size_t new_capacity = macro->body_capacity * 2; /* Stores the updated, doubled buffer size */
+			char *new_body; /* Temporary pointer used to hold the newly reallocated memory */
 			
 			if (new_capacity < macro->body_length + line_len + 1) /* +1 for null terminator */
 			{

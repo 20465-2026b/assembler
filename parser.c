@@ -35,8 +35,8 @@ int is_reserved_word(char *name)
 
 Directive *find_directive_by_name(char *dir_name)
 {
-	Directive *dir_table_ptr;
-	Directive *found_dir = NULL;
+	Directive *dir_table_ptr; /* Pointer to the dynamically allocated table containing definitions */
+	Directive *found_dir = NULL; /* Pointer to the newly allocated directive structure */
 	int i;
 	
 	dir_table_ptr = get_directive_table();
@@ -67,8 +67,8 @@ Directive *find_directive_by_name(char *dir_name)
 
 Instruction *find_instruction_by_name(char *instr_name)
 {
-	Instruction *instr_table_ptr;
-	Instruction *found_instr;
+	Instruction *instr_table_ptr; /* Pointer to the dynamically allocated table containing definitions */
+	Instruction *found_instr = NULL; /* Pointer to the newly allocated instruction structure */
 	int i;
 	
 	instr_table_ptr = get_instruction_table();
