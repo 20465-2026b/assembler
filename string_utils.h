@@ -9,4 +9,6 @@ char* copy_string(char *src);
 
 int isdigits(char *line);
 
+int validate_no_consecutive_commas(char *line);
+
 #endif

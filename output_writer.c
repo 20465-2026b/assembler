@@ -26,7 +26,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	
 	memset(line_append, '\0', strlen(line_append));
 	current_drow = *data_image;
-	if (current_drow != NULL) DCF = (current_drow -> mem_line);
+	if (current_drow != NULL) DCF = (current_drow -> mem_line) + (current_drow -> size_type);
 	
 	while (current_drow != NULL)
 	{
@@ -59,7 +59,14 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	}
 	
 	current_crow = *code_image;
-	if (current_crow != NULL) ICF = (current_crow -> mem_line);
+	if (current_crow != NULL)
+	{
+		ICF = (current_crow -> mem_line) + WORD;
+	}
+	else 
+	{
+		ICF = INIT_IC_VAL;
+	}
 	
 	while (current_crow != NULL)
 	{
@@ -107,9 +114,11 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 	printrow = 0;
 	
 	PDCF = DCF - ICF;
+	if (PDCF < 0) PDCF = 0;
 	PICF = ICF - IC;
-	mem_len = (1 + (int)log10((double)DCF));
-	PICF_len = (1 + (int)log10((double)PICF));
+	if (PICF < 0) PICF = 0;
+	mem_len = (DCF > 0) ? (1 + (int)log10((double)DCF)) : 1;
+	PICF_len = (PICF > 0) ? (1 + (int)log10((double)PICF)) : 1;
 	
 	dest_file = fopen(ob_file, "w");
 	if (dest_file == NULL)
@@ -147,10 +156,10 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 			
 			if (printrow == 0)
 			{
-				sprintf(line_append, "%0*d ", mem_len, IC + WORD);
+				sprintf(line_append, "%0*d ", mem_len, IC);
 				if (!file_append(dest_file, line_append))
 				{
-					printf("output_writer -> line %d is too long or invalid char\n", IC + WORD);
+					printf("output_writer -> line %d is too long or invalid char\n", IC);
 					free_bin_image(bin_image);
 					fclose(dest_file);
 					return 0;
@@ -164,7 +173,7 @@ int output_writer(DataRow **data_image, CodeRow **code_image, SymbolRow **symbol
 			sprintf(line_append, "%s", hex_code);
 			if (!file_append(dest_file, line_append))
 			{
-				printf("output_writer -> line %d is too long or invalid char\n", IC + WORD);
+				printf("output_writer -> line %d is too long or invalid char\n", IC);
 				free_bin_image(bin_image);
 				fclose(dest_file);
 				return 0;

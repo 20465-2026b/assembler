@@ -57,42 +57,10 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 		token_len = strlen(token_buffer);
 		
 		if (index == -1) continue; /* Empty Line */
+		
 		if (token_buffer[0] == ';') continue; /* Comment line */
 		
-		if (token_buffer[token_len - 1] == ':') /* -1 for colon */
-		{
-			
-			token_buffer[token_len - 1] = '\0';
-			strcpy(label_name, token_buffer);
-			
-			if (!validate_label_name(token_buffer))
-			{
-				printf("first_pass -> line %d - invalid label name: %s \n", line_number, token_buffer);
-				success = 0;
-				continue;
-			}
-			
-			
-			if (find_macro_by_name(*macros_list, token_buffer) != NULL)
-			{
-				printf("first_pass -> line %d - label name can not be a macro name: %s\n", line_number, token_buffer);
-				success = 0;
-				continue;
-			}
-			
-			get_next_token(line_buffer, index, comment_token);
-			if ((is_empty(line_buffer, index)) || (comment_token[0] == ';'))
-			{
-				printf("first_pass -> line %d - missing arguments in the statement\n", line_number);
-				success = 0;
-				continue;
-			}
-			
-			label_flag = 1;
-			
-			index = get_next_token(line_buffer, index, token_buffer);
-			token_len = strlen(token_buffer);
-		}
+		if(!validate_and_check_for_label(line_buffer, &index, token_buffer, &token_len, label_name, macros_list, line_number, &label_flag)) continue; /* check label in sentence & valid */
 		
 		if (token_buffer[0] == '.')
 		{
@@ -158,7 +126,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				token_len = strlen(token_buffer);
 				get_next_token(line_buffer, index, comment_token);
 				
-				if (!((is_empty(line_buffer, index)) || (comment_token[0] == ';')))
+				if ((!((is_empty(line_buffer, index)) || (comment_token[0] == ';'))) && (token_buffer[token_len - 1] == '"'))
 				{
 					printf("first_pass -> line %d - to many arguments in the statement\n", line_number);
 					success = 0;
@@ -167,7 +135,7 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 					continue;
 				}
 				
-				if (!((token_buffer[0] == '"') && (token_buffer[token_len - 1] == '"')))
+				if (token_buffer[0] != '"')
 				{
 					printf("first_pass -> line %d - arguments missing quotes\n", line_number);
 					success = 0;
@@ -177,12 +145,13 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 				}
 				
 				array_len = 0;
-				for (i = 1; i < token_len - 1; i++) /* i = 1 and -1 for quotes */
+				i = 1; /* Counter for i = 1 and -1 for quotes */
+				while ((index != -1) && (token_buffer[token_len - 1] != '"'))
 				{
 					temp_array = (int *)realloc(data_array, ((array_len + 1) * sizeof(int)));
 					if (temp_array == NULL)
 					{
-						printf("validate_intdata_sentence -> error allocating memory for data array\n");
+						printf("first_pass -> error allocating memory for data array\n");
 						free(data_array);
 						data_array = NULL;
 						success = 0;
@@ -195,6 +164,72 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 					data_array[array_len] = (int)token_buffer[i];
 					
 					array_len++;
+					i++;
+					
+					if ((token_len <= i) && (token_buffer[token_len - 1] != '"'))
+					{
+						temp_array = (int *)realloc(data_array, ((array_len + 1) * sizeof(int)));
+						if (temp_array == NULL)
+						{
+							printf("first_pass -> error allocating memory for data array\n");
+							free(data_array);
+							data_array = NULL;
+							success = 0;
+							free(found_dir);
+							free(data_array);
+							continue;
+						}
+						
+						data_array = temp_array;
+						data_array[array_len] = ' ';
+						
+						array_len++;
+						
+						index = get_next_token(line_buffer, index, token_buffer);
+						token_len = strlen(token_buffer);
+						get_next_token(line_buffer, index, comment_token);
+						i = 0; /* Initial counter for i = 1 for quotes */
+					}
+				}
+				
+				if ((index == -1)) /*(token_buffer[token_len - 1] != '"') && (token_buffer != '\0'))*/
+				{
+					printf("first_pass -> line %d - arguments missing quotes\n", line_number);
+					success = 0;
+					free(found_dir);
+					free(data_array);
+					continue;
+				}
+				
+				for (i = 0; i < token_len - 1; i++) /* Index for i = 1 and -1 for quotes */
+				{
+					if (array_len == 0) i++;
+					
+					temp_array = (int *)realloc(data_array, ((array_len + 1) * sizeof(int)));
+					if (temp_array == NULL)
+					{
+						printf("first_pass -> error allocating memory for data array\n");
+						free(data_array);
+						data_array = NULL;
+						success = 0;
+						free(found_dir);
+						free(data_array);
+						continue;
+					}
+					
+					data_array = temp_array;
+					data_array[array_len] = (int)token_buffer[i];
+					
+					array_len++;
+				}
+				
+				if (!((is_empty(line_buffer, index)) || (comment_token[0] == ';')))
+				{
+					printf("first_pass -> line %d - to many arguments in the statement\n", line_number);
+					success = 0;
+					free(found_dir);
+					free(data_array);
+					continue;
 				}
 				
 				data_size = BYTE;
@@ -298,8 +333,6 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 			int i;
 			int operand_counter = 0; /* Index tracking outgoing register from the array */
 			
-			IC = IC + WORD;
-			
 			crow = create_code_row(IC);
 			if (crow == NULL)
 			{
@@ -362,6 +395,8 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 			
 			free(found_instr);
 			append_code_row(code_image, crow);
+			
+			IC = IC + WORD;
 		}
 		
 		if (label_flag && success)
@@ -488,13 +523,53 @@ int first_pass(char *src_file_name, char *am_file_name, MacroNode **macros_list,
 	
 	fclose(am_file);
 	
-	if (!add_entry_flag(entry_table, *symbol_table, label_name, &line_number))
+	if ((!add_entry_flag(entry_table, *symbol_table, label_name, &line_number)) && success)
 	{
 		printf("first_pass -> line %d - Entry label undefined within the file: %s\n", line_number, label_name);
 		success = 0;
 	}
 	
+	free_symbol_table(entry_table);
+	
 	return success;
+}
+
+int validate_and_check_for_label(char *line_buffer, int *index, char *token_buffer, int *token_len, char *label_name, MacroNode **macros_list, int line_number, int *label_flag)
+{
+	char comment_token[MAX_LINE_SIZE + 1]; /* Extracted token in current line a comment at the end of the line (+1 for null terminator) */
+	
+	if (token_buffer[*token_len - 1] == ':') /* -1 for colon */
+	{
+		
+		token_buffer[*token_len - 1] = '\0';
+		strcpy(label_name, token_buffer);
+		
+		if (!validate_label_name(token_buffer))
+		{
+			printf("first_pass -> line %d - invalid label name: %s \n", line_number, token_buffer);
+			return 0;
+		}
+		
+		if (find_macro_by_name(*macros_list, token_buffer) != NULL)
+		{
+			printf("first_pass -> line %d - label name can not be a macro name: %s\n", line_number, token_buffer);
+			return 0;
+		}
+		
+		get_next_token(line_buffer, *index, comment_token);
+		if ((is_empty(line_buffer, *index)) || (comment_token[0] == ';'))
+		{
+			printf("first_pass -> line %d - missing arguments in the statement\n", line_number);
+			return 0;
+		}
+		
+		*label_flag = 1;
+		
+		*index = get_next_token(line_buffer, *index, token_buffer);
+		*token_len = strlen(token_buffer);
+	}
+	
+	return 1;
 }
 
 int validate_label_name(char *label_name)
@@ -521,6 +596,14 @@ int validate_intdata_sentence(char *token_buffer, char *line_buffer, int line_nu
 	char *next_token = NULL; /* Original extracted token in current line */
 	int pwr; /* Power to calculate maximum size of a number */
 	int num_size; /* Selected length of a number */
+	
+	if (!validate_no_consecutive_commas(line_buffer))
+	{
+		printf("validate_intdata_sentence -> line %d - More commas than required in statement\n", line_number);
+		free(*datai_array);
+		*datai_array = NULL;
+		return 0;
+	}
 	
 	*dc = 0; /* Data counter */
 	if (strcmp(token_buffer, ".db") == 0)
@@ -559,7 +642,6 @@ int validate_intdata_sentence(char *token_buffer, char *line_buffer, int line_nu
 		char *num_ptr = num_token; /* Pointer to the extracted token to handle negatives and leading zeros */
 		int *temp_array = NULL; /* Temporary array for reallocation */
 		
-		
 		index = get_next_token(next_token, 0, num_token);
 		get_next_token(next_token, index, comment_token);
 		
@@ -571,7 +653,7 @@ int validate_intdata_sentence(char *token_buffer, char *line_buffer, int line_nu
 			return 0;
 		}
 		
-		if ((*dc > 0) && ((index == -1) || (num_token[0] == ';')))
+		if ((*dc > 0) && ((index == -1) || (num_token[0] == ';')  || (comment_token[0] == ',')))
 		{
 			printf("validate_intdata_sentence -> line %d - More commas than required in statement\n", line_number);
 			free(*datai_array);
@@ -662,6 +744,12 @@ int validate_instr_sentence(char *token_buffer, char *line_buffer, int line_numb
 	char *next_token = NULL; /* Original extracted token in current line */
 	
 	int operand_counter = 0; /* Index tracking of incoming elements into an array */
+	
+	if (!validate_no_consecutive_commas(line_buffer))
+	{
+		printf("validate_intdata_sentence -> line %d - More commas than required in statement\n", line_number);
+		return 0;
+	}
 	
 	(*array_len) = 0;
 	next_token = strtok(line_buffer, ",");

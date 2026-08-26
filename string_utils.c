@@ -86,3 +86,23 @@ int isdigits(char *line)
 	
 	return 1;
 }
+
+int validate_no_consecutive_commas(char *line)
+{
+	int consecutive_commas_counter = 0; /* Counter for consecutive commas */
+	
+	while (*line != '\0' && *line != '\n' && *line != ';')
+	{
+		if (*line == ',')
+		{
+			if (consecutive_commas_counter == 1) return 0;
+			consecutive_commas_counter = 1;
+		}
+		else if (*line != ' ' && *line != '\t')
+		{
+			consecutive_commas_counter = 0;
+		}
+		line++;
+	}
+	return 1;
+}

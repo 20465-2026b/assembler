@@ -1,10 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "data_struct.h"
 #include "parser.h"
 #include "string_utils.h"
+#include "output_writer.h"
 
+#define ADDRESS_SIZE 25
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 void free_code_image(CodeRow *code_image)
@@ -54,7 +57,7 @@ void free_data_image(DataRow *data_image)
 	free(data_image);
 }
 
-int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **external_label_usage, char *label_name, int *line_number)
+int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **external_label_usage)
 {
 	SymbolRow *symbol = NULL;
 	
@@ -65,22 +68,33 @@ int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **exte
 		symbol = find_symbol_by_name(symbol_table, code_image -> label_name);
 		if (symbol == NULL)
 		{
-			strcpy(label_name, (code_image -> label_name));
-			((code_image -> sub_func_type) == CONDITIONAL_BRANCH) ? ((*line_number) = (code_image -> immed)) : ((*line_number) = (code_image -> adrs));
+			if ((code_image -> sub_func_type) == CONDITIONAL_BRANCH)
+				printf("resolve_label -> line %d - Undefined label: %s\n", (code_image -> immed), (code_image -> label_name));
+			else
+				printf("resolve_label -> line %d - Undefined label: %s\n", (code_image -> adrs), (code_image -> label_name));
 			return 0;
 		}
 		
 		if ((code_image -> sub_func_type) == CONDITIONAL_BRANCH)
 		{
+			int diff = 0; /* The branch difference address */
+			
 			if ((symbol -> extern_flag) == 1)
 			{
-				strcpy(label_name, (code_image -> label_name));
-				(*line_number) = (code_image -> immed);
+				printf("resolve_label -> line %d - Illegal use of external label: %s\n", (code_image -> immed), (code_image -> label_name));
 				return 0;
 			}
 			
-			(code_image -> immed) = (symbol -> value) - (code_image -> mem_line);
-			return resolve_label(code_image -> prev_row, symbol_table, external_label_usage, label_name, line_number);
+			diff = (symbol -> value) - (code_image -> mem_line);
+			
+			if ((diff < -(1 << ((H_WORD * BITS_IN_BYTE) - 1))) || (diff > ((1 << ((H_WORD * BITS_IN_BYTE) - 1)) - 1)))
+			{
+				printf("resolve_label -> line %d - branch difference out of bounds for label: %s\n", (code_image -> immed), (code_image -> label_name));
+				return 0;
+			}
+			
+			(code_image -> immed) = diff;
+			return resolve_label(code_image -> prev_row, symbol_table, external_label_usage);
 		}
 		
 		if ((symbol -> extern_flag) == 1)
@@ -90,7 +104,7 @@ int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **exte
 			if (extern_symbol == NULL)
 			{
 				printf("first_pass -> error allocating memory for symbol\n");
-				return -1;
+				return 0;
 			}
 			
 			(extern_symbol -> value) = (code_image -> mem_line);
@@ -100,11 +114,18 @@ int resolve_label(CodeRow *code_image, SymbolRow *symbol_table, SymbolRow **exte
 			
 			append_symbol_row(external_label_usage, extern_symbol);
 		}
-		
+		else
+		{
+			if (((symbol -> value) < 0) || ((symbol -> value) > (pow(BIN_BASE, ADDRESS_SIZE))))
+			{
+				printf("resolve_label -> line %d - branch difference out of bounds for label: %s\n", (code_image -> adrs), (code_image -> label_name));
+				return 0;
+			}
+		}
 		(code_image -> adrs) = (symbol -> value);
 	}
 	
-	return resolve_label(code_image -> prev_row, symbol_table, external_label_usage, label_name, line_number);
+	return resolve_label(code_image -> prev_row, symbol_table, external_label_usage);
 }
 
 DataRow *create_data_row(int mem_line)

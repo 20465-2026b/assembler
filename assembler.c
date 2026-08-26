@@ -72,22 +72,18 @@ int assemble_file(char *file_name)
 	
 	if (success)
 	{
-		int line_number;
-		char label_name [81];
-		
 		if (code_image != NULL)
 		{
-			int IC = (code_image -> mem_line) + WORD;
-			fix_symbol_mem_line(symbol_table, IC);
-			fix_data_mem_line(data_image, IC);
+			fix_symbol_mem_line(symbol_table, (code_image -> mem_line) + WORD);
+			fix_data_mem_line(data_image, (code_image -> mem_line) + WORD);
+		}
+		else
+		{
+			fix_symbol_mem_line(symbol_table, INIT_IC_VAL);
+			fix_data_mem_line(data_image, INIT_IC_VAL);
 		}
 		
-		success = resolve_label(code_image, symbol_table, &external_label_usage, label_name, &line_number);
-		if (success == 0)
-		{
-			printf("resolve_label -> line %d - Undefined label or illegal use of external label: %s\n", line_number, label_name);
-		}
-		if (success == -1) success = 0;
+		if (!resolve_label(code_image, symbol_table, &external_label_usage)) success = 0;
 		
 	}
 	

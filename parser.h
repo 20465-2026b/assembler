@@ -1,7 +1,7 @@
 #ifndef PARSER_H
 #define PARSER_H
 
-#define INIT_IC_VAL 96 /* Inital instruction memory line value */
+#define INIT_IC_VAL 100 /* Inital instruction memory line value */
 
 typedef struct Directive Directive;
 typedef struct Instruction Instruction;

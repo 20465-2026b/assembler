@@ -13,6 +13,19 @@ MAIN3: .asciz "cheshoki"
 .asciz "sadad ;dsjka
 .asciw "sadad" ;dsjkhd
 .asciz ;sdhjk
+MAIN69: .asciz "ches hoki"
+.asciz "ches hoki"
+.asciz "che shoki" " d"
+.asciz "che shoki" ," d"
+.asciz "sa dad
+.asciz sad ad"
+.asciz sad ad
+.asciw "sa dad"
+.asciz  
+.asciz "che shoki" ;dshjk
+.asciz "che shoki" "d " ;dhjskf
+.asciz "sad ad ;dsjka
+.asciw "sa dad" ;dsjkhd
 LOO@P: ori $9,$-5,  $2
 hjkhjkhjkhkhjgjfgkfhgjhjkghjkhjkhgjkhkjhjkhjkghjkghjghjggkghjghjghj
 	    la val1
